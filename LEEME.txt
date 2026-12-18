@@ -1,0 +1,122 @@
+SELECTOR DE DIAGRAMAS - LÍNEA SARMIENTO (Diciembre 2026) - versión 202612180611
+
+QUÉ ES
+Una app web que funciona sola, sin cuenta y sin internet después de la primera vez. Cada persona arma su propia lista y queda guardada en su propio celular o computadora.
+Trae las listas de personal del período (legajo, lugar en la lista e ingreso) y la adjudicación con apellido y nombre. Son datos de compañeros: compartí el enlace solo con compañeros.
+
+PARA PUBLICARLA
+Opción A, rápida (sin GitHub)
+1. Descomprimí este ZIP y, en la misma carpeta, el ZIP de los PDF (Selector_Diagramas_PDF.zip, trae la carpeta pdf/). Entrá a https://app.netlify.com/drop y arrastrá esa carpeta.
+2. Netlify te da un enlace que termina en netlify.app. Mandalo a tus compañeros.
+3. Para actualizar, volvé a arrastrar el ZIP nuevo al mismo sitio.
+
+Opción B, con GitHub (recomendada si se actualiza seguido)
+1. Creá un repositorio en GitHub y subí todo el contenido de este ZIP en la raíz (index.html, sw.js, config.json, etc.). La primera vez subí también la carpeta pdf/ del ZIP de los PDF (Selector_Diagramas_PDF.zip); después, para actualizar la app, alcanza con el ZIP chico: la carpeta pdf/ no cambia.
+2. En Netlify: Add new site > Import an existing project > GitHub > elegí el repositorio. Build command: vacío. Publish directory: la raíz.
+3. Cada cambio que subas al repositorio se publica solo. Los celulares reciben la versión nueva al abrir la app: aparece el cartel "Hay una versión nueva" y se actualiza al tocar Actualizar. Sin conexión sigue funcionando con lo último que se guardó.
+
+PARA USARLA (cada compañero)
+1. Abrí el enlace en el navegador del celular (Chrome en Android, Safari en iPhone).
+2. Android: menú del navegador > "Instalar app". iPhone: Compartir > "Añadir a pantalla de inicio".
+3. Queda un ícono como cualquier app y abre sin internet.
+
+ARCHIVOS QUE SE EDITAN A MANO (no hace falta tocar el código)
+- config.json: interruptor de "Pedidos de diagrama".
+    "activo": true o false.  true = convocatoria abierta, false = pausado (se puede mirar, no cambiar la lista).
+    "desde" y "hasta": fechas AAAA-MM-DD, opcionales. Fuera de ese rango queda pausado solo.
+    "ciclo": texto del período que se muestra (si está vacío usa el de los diagramas).
+    "mensaje": aviso que se muestra arriba en Pedidos.
+    "pdf": ruta (por ejemplo pdf/Diagramas.pdf) o enlace https del PDF original; muestra el botón "Abrir el PDF original".
+- avisos.json: novedades de todo el grupo. Cada aviso: "t" título, "x" texto, "p" prioridad (c crítico, i importante, n informativo), "d" vigente desde y "h" vigente hasta (AAAA-MM-DD, opcionales).
+- vacaciones.json: cuadro de vacaciones por letra. "anios" son las columnas, "filas" los 12 meses con sus casillas ("verano": true resalta la fila) y "notas" los textos al pie.
+- locomotoras.json: catálogo de Locomotoras (modelos > tipos de plano > hojas). No se edita a mano: lo escribe plano.py al cargar un PDF (ver más abajo).
+- pdfs.json: lista de la sección PDF (reglamentos y convenios). No se edita a mano: lo escribe pdf.py (ver más abajo).
+Para que estos cambios lleguen, subí el archivo al repositorio (o el ZIP a Netlify Drop). No hace falta regenerar nada más.
+
+LOCOMOTORAS: CARGAR O CAMBIAR PLANOS
+Estructura de la app: Locomotoras > Modelo (ej. GT22 CW) > Tipo de plano (Lubricación, Refrigeración, Combustible, ...) > Visor.
+Cada PDF se convierte una sola vez (igual que los sectores): dibujo vectorial sin textos + capa de textos aparte. Eso permite girar el plano a 0, 90, 180 y 270 grados y que las letras y los números sigan derechos.
+Para cargar un PDF hay dos caminos:
+  A) Mandáselo a Claude (un PDF de una página por tipo de plano) y devuelve el ZIP completo.
+  B) Hacerlo vos en una computadora con Python 3: pip install pymupdf fonttools, y después, por cada PDF:
+       python3 plano.py --site . add --modelo gt22cw --nombre "GT22 CW" --tipo lubricacion --titulo "Lubricación" --pdf "Sistema de Lubricacion GT22 CW.pdf"
+       python3 plano.py --site . add --modelo gt22cw --tipo refrigeracion --titulo "Refrigeración" --pdf "Sistema de Refrigeracion GT22 CW.pdf"
+       python3 plano.py --site . add --modelo gt22cw --tipo combustible --titulo "Combustible" --pdf "Sistema de Combustible GT22 CW.pdf"
+     Corré los comandos parado en la carpeta del repositorio (la que tiene index.html y locomotoras.json); --site . indica esa carpeta (con --site <carpeta> se indica otra). "python3 plano.py --site . list" muestra lo cargado y "python3 plano.py --site . check" lo verifica.
+     Otro modelo: otro --modelo y --nombre (ej. --modelo gt22cu --nombre "GT22 CU"). Otro tipo de plano: otro --tipo y --titulo (ej. --tipo electrico --titulo "Eléctrico"). Más de una hoja del mismo tipo: --hoja 2.
+El conversor, solo, hace tres arreglos: (1) recorta los márgenes en blanco de la hoja (si por algún motivo no querés el recorte, agregá --sin-recorte al comando); (2) corrige los textos de los planos de AutoCAD que salen con letras raras al copiarlos (por ejemplo "Kg/cm²"); (3) achica el dibujo para que pese menos.
+Qué se sube al repositorio: locomotoras.json y la carpeta locomotoras/ completa. Nada más.
+Sin conexión: la app guarda cada plano (con su huella ?v=) la primera vez que se instala o se actualiza, y los muestra del caché. Si un plano no se pudo bajar al instalar, se baja al abrirlo con conexión.
+Actualizar un plano: cargá el PDF nuevo con el mismo --modelo y --tipo. La huella cambia sola y los celulares bajan solo ese plano; los demás se reutilizan.
+Si el PDF es un escaneo (una foto de la hoja) el plano se guarda como imagen: se puede mover, acercar y girar, pero las letras giran junto con el dibujo.
+
+SECTOR (HP, IP y GP)
+Los tres esquemas de vías usan el mismo visor que Locomotoras: movés el dibujo para cualquier lado, acercás con pellizco, doble toque, rueda o los botones + / − / 2× / 4× / 8×, girás a 0, 90, 180 y 270 grados y "Restablecer vista" vuelve al giro y al zoom de siempre sin perder el lugar del sector.
+Las letras de estos esquemas son parte del dibujo (no hay texto aparte), así que giran con él: girá a 270° para leerlas derechas.
+Quedan las estaciones arriba para saltar a una, la barra de la derecha para recorrer rápido, "Fijar estación" (aparece en Inicio) y el sentido (Merlo > Lobos o al revés). La app recuerda en cada sector el lugar, el giro y el zoom.
+Los esquemas están en la carpeta sector/ (hp.svg, ip.svg, gp.svg) y la app los guarda para usarlos sin conexión.
+
+ITINERARIO (HORARIOS DE PASADA Y DESGLOSE DE TREN)
+Menú > Itinerario. Se elige el sector (GP Once - Moreno, HP Merlo - Lobos, IP Moreno - Mercedes), el tipo de día y el sentido. Hay dos vistas:
+  - "Por estación": una estación a la vez (con las flechas ‹ › para pasar a la anterior o la siguiente), con la hora de pasada en grande y marcado el próximo tren.
+  - "Todas las estaciones": la grilla completa como en el PDF (un tren por fila). Tocando el nombre de una estación se pasa a verla sola.
+Tocar un número de tren (en un turno de Diagramas, en el resumen de Inicio o en el propio Itinerario) abre el desglose: estación por estación, en orden de marcha, con la hora programada. Abajo, al alcance del pulgar: "Ver en Itinerario" (salta a ese tren en su tabla) y "Cerrar". También cierra con Esc, tocando afuera o deslizando hacia abajo.
+Lo que no figura en el PDF no se inventa: una estación sin hora se muestra como "Sin horario", y si el número de tren del turno no figura en el itinerario del sector, el desglose lo dice. Si el turno trae horarios de salida y llegada, el desglose los compara con el itinerario y avisa si coinciden o no.
+El tipo de día se elige solo según la fecha (domingos y feriados marcados en Inicio) y se puede cambiar a mano.
+Archivos: itinerario.json (los datos), itinerario.js (lectura y filtros, sin pantallas), itinerario-ui.js (pantallas) y trenfijado.js (Tren fijado). Se suben todos al repositorio.
+Formato de itinerario.json: "sectores" (GP, HP, IP), cada uno con "vigente" (fecha del PDF), "fuente" (nombre del PDF), "estaciones" y "tablas" (una por tipo de día y sentido: lista de trenes con una hora por estación; null = sin horario).
+Actualizar: mandale a Claude los PDF de horarios nuevos (los tres o solo el que cambió). Claude extrae las tablas, las verifica contra el PDF y devuelve el ZIP completo. Cada sector muestra "Vigente desde ..." para saber de qué PDF salen los horarios.
+
+TREN FIJADO
+Menú > Tren fijado. Se elige el tren del día (sector, tipo de día y número; se puede buscar escribiendo el número, ej. 2705) y se toca "Fijar". Queda guardado en ese celular y se muestra como tarjeta: la ida (número impar, ej. 2705) y la vuelta (número par, ej. 2706), estación por estación con su hora programada, como en el Itinerario. "2705/06" y "2805/06" son ese par.
+También se puede fijar desde el desglose de cualquier tren (en un turno, en Inicio o en Itinerario): botón "Fijar tren".
+- Cambiar elige otro tren. Limpiar saca el tren fijado.
+- El tipo de día sale de la fecha (domingos y feriados marcados en Inicio). Si se elige otro día a mano, vale solo para ese día: mañana vuelve al horario que corresponde. Cuando el horario que se ve no es el de hoy, la tarjeta lo avisa.
+- Modo fijo: oculta el menú y el resto de la app y deja solo la tarjeta y el botón "Salir de modo fijo" (también sirve la tecla Esc). Queda recordado: la app vuelve a abrir directo en el tren fijado hasta que se salga del Modo fijo.
+- Es estático: no usa la hora del celular para decir si el tren va adelantado, atrasado o ya pasó. Los horarios son los del Itinerario (si el PDF cambia, se actualiza ahí y esta pantalla los toma sola).
+- Si el tren fijado deja de figurar en el itinerario cargado, la app lo avisa y pide elegir otro.
+Archivo propio: trenfijado.js (se sube junto con itinerario.js e itinerario-ui.js).
+
+PDF: CARGAR O CAMBIAR REGLAMENTOS Y CONVENIOS
+La sección PDF muestra una tarjeta por documento con "Abrir" (se abre el PDF en otra pestaña) y "Guardar sin conexión" (queda en ese celular y se abre sin señal; se puede "Quitar").
+Los PDF no se bajan solos porque pesan mucho (hoy unos 21 MB entre los tres): solo se guardan si la persona toca "Guardar sin conexión". En iPhone el sistema puede borrar lo guardado si no se usa por varios días: se vuelve a guardar con señal.
+Para cargar uno (computadora con Python 3, parado en la carpeta del repositorio):
+       python3 pdf.py add --id rito --titulo "RITO" --subtitulo "Reglamento Interno Técnico Operativo" --detalle "Texto corto opcional" --pdf "RITO.pdf"
+       python3 pdf.py list          (muestra lo cargado)
+       python3 pdf.py remove --id rito
+Si corrés add con un --id que ya existe, reemplaza el PDF: la huella cambia sola y los celulares lo vuelven a bajar.
+Qué se sube al repositorio: pdfs.json y la carpeta pdf/ completa. Nada más.
+Si el PDF es un escaneo (foto de las hojas) no se pueden buscar palabras: decilo en --detalle (como en CCT 2023 y AUV).
+
+DIAGRAMAS Y NUEVOS DIAGRAMAS
+- "Diagramas" muestra los diagramas vigentes (los de data.json). Es solo para consultar: se puede buscar, filtrar y fijar favoritos, pero no se arma pedido.
+- "Nuevos diagramas", "Mi lista" y "Hoja final" (grupo Pedidos de diagrama) arrancan APAGADOS: se ven en gris, no abren y el grupo dice "Sin cargar".
+- Se habilitan solos cuando el archivo nuevos.json trae los diagramas del próximo período. Mientras diga {"cargado": false} siguen apagados.
+- Para cargarlos: mandale a Claude el PDF nuevo (con el nombre del período y la fecha de remoción). Claude lee el PDF, genera nuevos.json y devuelve el ZIP de la app. Subí ese ZIP al repositorio como siempre: no hay que tocar nada más.
+- Para volver a apagar los tres: reemplazá nuevos.json por {"cargado": false} (así viene de fábrica).
+  La lista de cada persona se guarda por período, así que no se mezcla con la del período vigente.
+- Cuando el período nuevo pasa a ser el vigente, sus diagramas pasan a data.json (se pide a Claude) y nuevos.json vuelve a quedar vacío.
+
+SESIÓN
+- La sesión queda abierta en cada equipo hasta que la persona toque "Cerrar sesión" (Mi perfil o el menú, con confirmación en dos toques).
+- Se guarda en el navegador y en una copia de seguridad interna; si el navegador borra una de las dos, la sesión se recupera sola. Al cerrar sesión se borran las dos.
+- En iPhone, si la app se usa desde una pestaña de Safari y no se abre por varios días, iOS puede borrar los datos del sitio. Instalada en la pantalla de inicio no le pasa: por eso Mi perfil avisa cómo instalarla.
+
+LOGO
+- El logo de La Fraternidad · Seccional Haedo · Línea Sarmiento está como ícono de la app (pantalla de inicio, pestaña), en el menú lateral y en la pantalla de ingreso.
+- Los íconos del ZIP son icon-192.png, icon-512.png, maskable-192.png, maskable-512.png, apple-touch-icon.png y favicon-32.png. Para cambiar el logo se le pasa la imagen nueva a Claude, que los vuelve a generar.
+- Después de actualizar la app, el ícono ya instalado en la pantalla de inicio puede seguir mostrando el anterior: en iPhone se guarda al instalar y se cambia quitando la app y volviendo a agregarla; Android suele actualizarlo solo.
+
+CERRAR UN CICLO (cuando termina una ronda de pedidos)
+1. Pausá los pedidos: config.json con "activo": false.
+2. Con el PDF de diagramas y la adjudicación nuevos se vuelven a generar los datos (se le piden a Claude: devuelve el ZIP completo). Entran los diagramas y las adjudicaciones nuevas y salen las anteriores. (Los diagramas nuevos para pedir van en nuevos.json, ver DIAGRAMAS Y NUEVOS DIAGRAMAS.)
+3. Guardá el ZIP anterior en una carpeta ciclos/ del repositorio como historial (la app no la usa).
+4. Subí el ZIP nuevo. La lista de cada persona se guarda por período, así que la del período anterior no se mezcla con la nueva.
+5. Cuando abra la próxima convocatoria, config.json con "activo": true.
+
+IMPORTANTE
+- Cualquiera que tenga el enlace puede abrir la app. Mandalo solo a tus compañeros. El legajo funciona como llave de ingreso, pero los datos viajan dentro de la app: es una barrera práctica, no una protección fuerte.
+- Cada lista queda solo en el dispositivo donde se armó. Para no perderla usá "Respaldo de tu lista".
+- Las fotos (carnet, cupón médico y chequeos) quedan solo en ese dispositivo; no se suben a ningún lado ni entran en el respaldo.
+- Android: con la app instalada, "Diagramas" aparece en el menú Compartir de las fotos. En iPhone Apple no lo permite: usá "Sacar foto" o "Pegar imagen copiada" en Chequeos.
+- Cotejá siempre con el PDF oficial antes de entregar el pedido.

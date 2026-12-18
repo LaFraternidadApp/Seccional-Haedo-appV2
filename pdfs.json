@@ -1,0 +1,34 @@
+{
+ "pdfs": [
+  {
+   "id": "rito",
+   "titulo": "RITO",
+   "subtitulo": "Reglamento Interno Técnico Operativo",
+   "detalle": "Para el gobierno de los empleados. Con las modificaciones introducidas hasta mayo de 1993.",
+   "archivo": "pdf/rito.pdf",
+   "paginas": 310,
+   "kb": 2765,
+   "v": "e99525af"
+  },
+  {
+   "id": "cct2023",
+   "titulo": "CCT 2023",
+   "subtitulo": "Convención Colectiva de Trabajo de Empresa",
+   "detalle": "Registrada bajo el número 1701/23 «E» en diciembre de 2023. Es un escaneo: no se pueden buscar palabras.",
+   "archivo": "pdf/cct2023.pdf",
+   "paginas": 112,
+   "kb": 4964,
+   "v": "35aee337"
+  },
+  {
+   "id": "auv",
+   "titulo": "AUV",
+   "subtitulo": "Reglamento de Autorización de Uso de Vía",
+   "detalle": "Para el personal de Trenes de Buenos Aires, edición 2007. Es un escaneo: no se pueden buscar palabras.",
+   "archivo": "pdf/auv.pdf",
+   "paginas": 39,
+   "kb": 13337,
+   "v": "927af6ab"
+  }
+ ]
+}
